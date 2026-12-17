@@ -139,3 +139,9 @@ GNU GPL v3.0 © 2026 Real3rr0r303YT
 **Made with ❤️ by [Real3rr0r303YT](https://github.com/Real3rr0r303YT)**
 
 </div>
+
+## License
+
+Copyright (C) 2026 Real3rr0r303YT
+
+Licensed under the GNU General Public License v3.0 (GPLv3). See [LICENSE](LICENSE).
