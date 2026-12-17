@@ -36,7 +36,7 @@ nav button:focus-visible,.btn:focus-visible,.nitem:focus-visible{outline:2px sol
 .panel{display:none}
 .panel.active{display:block;animation:fade 200ms var(--ease)}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;-webkit-backdrop-filter:saturate(140%) blur(12px);backdrop-filter:saturate(140%) blur(12px)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
 .card h2{font:600 1.05rem var(--sans);letter-spacing:-.01em;color:var(--text);margin-bottom:16px}
 label{display:block;font:500 .8rem var(--sans);color:var(--dim);margin:16px 0 8px}
 
@@ -79,6 +79,8 @@ td{padding:12px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border:0}
 td:first-child{color:var(--dim);width:38%;padding-right:12px}
 td:last-child{color:var(--text);word-break:break-word;font-family:var(--mono);font-size:.85rem}
+#pwOut{font-size:1.05rem;letter-spacing:.02em}
+.pw-d{color:#64d2ff}.pw-s{color:#ff9f0a}
 .ok{color:var(--good)}.bad{color:var(--bad)}
 
 .notes-grid{display:grid;grid-template-columns:1fr;gap:16px}
@@ -122,7 +124,7 @@ footer{margin-top:40px;text-align:center;border-top:1px solid var(--line);paddin
     <div class="card">
       <h2>Passwort-Generator</h2>
       <div class="out">
-        <code id="pwOut">…</code>
+        <code id="pwOut" aria-live="polite">…</code>
         <button class="btn primary" id="pwCopy">Kopieren</button>
       </div>
       <div class="meter"><div id="pwBar"></div></div>
@@ -141,7 +143,7 @@ footer{margin-top:40px;text-align:center;border-top:1px solid var(--line);paddin
         <label class="opt"><input type="checkbox" id="oSym" checked> !@#$%&amp;*</label>
         <label class="opt"><input type="checkbox" id="oAmb"> Ähnliche ausschließen (0OIl1)</label>
       </div>
-      <div class="row"><button class="btn" id="pwGen">↻ Neu generieren</button></div>
+      <div class="row"><button class="btn" id="pwGen">Neu generieren</button></div>
     </div>
   </section>
 
@@ -150,7 +152,7 @@ footer{margin-top:40px;text-align:center;border-top:1px solid var(--line);paddin
     <div class="card">
       <h2>Hash- &amp; Text-Converter</h2>
       <label>Eingabe</label>
-      <textarea id="hIn" placeholder="Text hier eingeben…" spellcheck="false"></textarea>
+      <textarea id="hIn" placeholder="Text eingeben" spellcheck="false"></textarea>
       <div class="row">
         <button class="btn danger" id="hClear">Leeren</button>
       </div>
@@ -188,7 +190,7 @@ footer{margin-top:40px;text-align:center;border-top:1px solid var(--line);paddin
       <h2>System-Information</h2>
       <table id="sysTable"></table>
       <div class="row">
-        <button class="btn primary" id="sysRef">↻ Aktualisieren</button>
+        <button class="btn primary" id="sysRef">Aktualisieren</button>
         <button class="btn" id="sysCopy">Alles kopieren</button>
       </div>
       <p class="status">Die öffentliche IP wird über api.ipify.org abgefragt (nur beim Öffnen dieses Tabs / Aktualisieren).</p>
@@ -201,15 +203,15 @@ footer{margin-top:40px;text-align:center;border-top:1px solid var(--line);paddin
       <h2>Quick-Notizblock</h2>
       <div class="notes-grid">
         <div>
-          <div class="row" style="margin:0 0 10px"><button class="btn primary" id="nNew" style="width:100%;justify-content:center">+ Neue Notiz</button></div>
+          <div class="row" style="margin:0 0 10px"><button class="btn primary" id="nNew" style="width:100%;justify-content:center">Neue Notiz</button></div>
           <div class="nlist" id="nList"></div>
         </div>
         <div>
           <input type="text" id="nTitle" placeholder="Titel">
-          <textarea id="nBody" style="min-height:220px;margin-top:10px" placeholder="Notiz schreiben… (wird automatisch gespeichert)" spellcheck="false"></textarea>
+          <textarea id="nBody" style="min-height:220px;margin-top:10px" placeholder="Notiz schreiben" spellcheck="false"></textarea>
           <div class="row">
             <button class="btn" id="nCopy">Kopieren</button>
-            <button class="btn" id="nExport">⬇ Export (.json)</button>
+            <button class="btn" id="nExport">Export als JSON</button>
             <button class="btn danger" id="nDel">Löschen</button>
           </div>
           <p class="status" id="nStatus">Gespeichert in localStorage – bleibt nur in diesem Browser.</p>
@@ -268,7 +270,7 @@ function genPw(){
   const pw=sets.map(s=>s[rnd(s.length)]); // mind. 1 Zeichen je Set
   while(pw.length<len)pw.push(all[rnd(all.length)]);
   for(let i=pw.length-1;i>0;i--){const j=rnd(i+1);[pw[i],pw[j]]=[pw[j],pw[i]]}
-  out.textContent=pw.join("");
+  out.replaceChildren(...pw.map(c=>{const e=document.createElement("span");e.textContent=c;if(/[0-9]/.test(c))e.className="pw-d";else if(!/[a-zA-Z]/.test(c))e.className="pw-s";return e}));
   const bits=Math.round(len*Math.log2(all.length));
   const lv=bits<50?["Schwach","#ff453a",25]:bits<80?["Mittel","#ff9f0a",50]:bits<110?["Stark","#30d158",78]:["Sehr stark","#30d158",100];
   const bar=$("#pwBar");bar.style.width=lv[2]+"%";bar.style.background=lv[1];
@@ -335,7 +337,7 @@ document.addEventListener("click",e=>{
 });
 const u8b64=s=>{const b=new TextEncoder().encode(s);let x="";b.forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
 const b64u8=s=>{const x=atob(s.trim()),b=Uint8Array.from(x,c=>c.charCodeAt(0));return new TextDecoder("utf-8",{fatal:true}).decode(b)};
-function safe(fn,target){try{$("#"+target).textContent=fn()||"—"}catch(e){$("#"+target).textContent="⚠ Ungültige Eingabe"}}
+function safe(fn,target){try{$("#"+target).textContent=fn()||"—"}catch(e){$("#"+target).textContent="Ungültige Eingabe"}}
 $("#b64e").onclick=()=>safe(()=>u8b64($("#hIn").value),"b64o");
 $("#b64d").onclick=()=>safe(()=>b64u8($("#hIn").value),"b64o");
 $("#urle").onclick=()=>safe(()=>encodeURIComponent($("#hIn").value),"urlo");
@@ -390,7 +392,7 @@ addEventListener("resize",()=>{if($("#sys").classList.contains("active"))renderS
 const KEY="csak_notes_v1";
 let notes=[],cur=null;
 function load(){try{notes=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){notes=[]}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(notes));$("#nStatus").textContent="✓ Gespeichert · "+new Date().toLocaleTimeString()}catch(e){$("#nStatus").textContent="⚠ Speichern nicht möglich (localStorage blockiert)"}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes));$("#nStatus").textContent="Gespeichert um "+new Date().toLocaleTimeString()}catch(e){$("#nStatus").textContent="Speichern nicht möglich, localStorage ist blockiert"}}
 function renderList(){
   $("#nList").innerHTML=notes.length?notes.map(n=>`<div class="nitem ${n.id===cur?"active":""}" data-id="${n.id}"><b>${esc(n.title||"Ohne Titel")}</b><small>${new Date(n.ts).toLocaleString()}</small></div>`).join(""):'<div class="status">Noch keine Notizen.</div>';
 }
